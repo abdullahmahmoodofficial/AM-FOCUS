@@ -1,0 +1,39 @@
+name: Build AM FOCUS
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Zig
+        run: |
+          Invoke-WebRequest https://ziglang.org/download/0.13.0/zig-windows-x86_64-0.13.0.zip -OutFile zig.zip
+          Expand-Archive zig.zip -DestinationPath zig
+      - name: Build app and installer
+        shell: pwsh
+        run: |
+          $zig = (Get-ChildItem zig -Recurse -Filter zig.exe).FullName
+          & $zig rc app.rc app.res
+          & $zig rc setup.rc setup.res
+          & $zig cc -target x86_64-windows-gnu -O2 -municode -Wl,--subsystem,windows -o AM-FOCUS.exe AMFocus4.c app.res -luser32 -lgdi32 -lshell32 -ladvapi32 -lgdiplus -lole32
+          python -c "data=open('AM-FOCUS.exe','rb').read();out=['static const unsigned char PAYLOAD[]={'];[out.append(','.join(str(b) for b in data[i:i+16])+',') for i in range(0,len(data),16)];out.append('};');out.append(f'static const unsigned int PAYLOAD_len={len(data)};');open('payload.h','w').write(chr(10).join(out))"
+          & $zig cc -target x86_64-windows-gnu -O2 -municode -Wl,--subsystem,windows -o AM-FOCUS-Setup.exe Setup.c setup.res -luser32 -lgdi32 -lshell32 -ladvapi32 -lgdiplus -lole32
+      - uses: actions/upload-artifact@v4
+        id: upload
+        with:
+          name: AM-FOCUS-Setup
+          path: AM-FOCUS-Setup.exe
+      # Enabled after SignPath Foundation approval: set SIGNPATH_ORG_ID variable
+      # and SIGNPATH_API_TOKEN secret, then uncomment the signing step below.
+      # - uses: signpath/github-action-submit-signing-request@v2
+      #   with:
+      #     api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+      #     organization-id: ${{ vars.SIGNPATH_ORG_ID }}
+      #     project-slug: am-focus
+      #     signing-policy-slug: release-signing
+      #     github-artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      #     wait-for-completion: true
+      #     output-artifact-directory: signed
