@@ -1,5 +1,5 @@
 #include <windows.h>
-1 ICON "../assets/amfocus.ico"
+1 ICON "amfocus.ico"
 1 VERSIONINFO
  FILEVERSION 9,0,0,0
  PRODUCTVERSION 9,0,0,0

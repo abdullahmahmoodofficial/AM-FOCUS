@@ -13,3 +13,9 @@ Built with Zig (C, Win32 API). See `.github/workflows/build.yml`.
 
 ## Code signing policy
 Free code signing provided by SignPath.io, certificate by SignPath Foundation.
+
+## Download
+Official website / download page:
+https://github.com/abdullahmahmoodofficial/AM-FOCUS/releases
+
+Publisher: Abdullah Mahmood
