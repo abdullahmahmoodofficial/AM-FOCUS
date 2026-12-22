@@ -18,9 +18,9 @@ jobs:
           $zig = (Get-ChildItem zig -Recurse -Filter zig.exe).FullName
           & $zig rc app.rc app.res
           & $zig rc setup.rc setup.res
-          & $zig cc -target x86_64-windows-gnu -O2 -municode -Wl,--subsystem,windows -o AM-FOCUS.exe AMFocus4.c app.res -luser32 -lgdi32 -lshell32 -ladvapi32 -lgdiplus -lole32
+          & $zig cc -target x86_64-windows-gnu -O2 -municode "-Wl,--subsystem,windows" -o AM-FOCUS.exe AMFocus4.c app.res -luser32 -lgdi32 -lshell32 -ladvapi32 -lgdiplus -lole32
           python -c "data=open('AM-FOCUS.exe','rb').read();out=['static const unsigned char PAYLOAD[]={'];[out.append(','.join(str(b) for b in data[i:i+16])+',') for i in range(0,len(data),16)];out.append('};');out.append(f'static const unsigned int PAYLOAD_len={len(data)};');open('payload.h','w').write(chr(10).join(out))"
-          & $zig cc -target x86_64-windows-gnu -O2 -municode -Wl,--subsystem,windows -o AM-FOCUS-Setup.exe Setup.c setup.res -luser32 -lgdi32 -lshell32 -ladvapi32 -lgdiplus -lole32
+          & $zig cc -target x86_64-windows-gnu -O2 -municode "-Wl,--subsystem,windows" -o AM-FOCUS-Setup.exe Setup.c setup.res -luser32 -lgdi32 -lshell32 -ladvapi32 -lgdiplus -lole32
       - uses: actions/upload-artifact@v4
         id: upload
         with:
